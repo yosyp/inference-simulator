@@ -12,9 +12,9 @@ The account ID, ARNs, bucket names, the site hostname, and GitHub's numeric IDs 
 ## 1. Prerequisites
 
 - Terraform 1.10 or later (1.10.5 is tested). Native S3 locking needs 1.10.
-- AWS CLI v2, signed in to the account that holds the `yoschwab.com` hosted zone, with administrator rights. Bootstrap creates IAM resources. Check with `aws sts get-caller-identity`.
+- AWS CLI v2, signed in to the account that holds the `dev.yoschwab.com` hosted zone (delegated from yoschwab.com; managed in the yoschwab.com repo), with administrator rights. Bootstrap creates IAM resources. Check with `aws sts get-caller-identity`.
 - `gh`, signed in with admin rights on `yosyp/inference-simulator`. Check with `gh auth status`.
-- The site hostname, a subdomain of `yoschwab.com` (06 §9, item 2). It must not already have A, AAAA, or CNAME records.
+- The site hostname, a subdomain of `dev.yoschwab.com` (06 §9, item 2). It must not already have A, AAAA, or CNAME records.
 
 Then check three things:
 
@@ -37,7 +37,7 @@ Then check three things:
 3. **Do CAA records allow Amazon to issue the certificate?**
 
    ```bash
-   dig +short CAA yoschwab.com
+   dig +short CAA dev.yoschwab.com
    dig +short CAA <site hostname>
    ```
 
@@ -103,7 +103,7 @@ From `infra/bootstrap`. Piping keeps the values out of your shell history.
 ```bash
 terraform output -raw deploy_role_arn   | gh secret set AWS_DEPLOY_ROLE_ARN
 terraform output -raw state_bucket_name | gh secret set TF_STATE_BUCKET
-gh secret set SITE_DOMAIN     # prompts; enter the hostname, e.g. <sub>.yoschwab.com
+gh secret set SITE_DOMAIN     # prompts; enter the hostname, e.g. <sub>.dev.yoschwab.com
 gh secret list
 ```
 
@@ -219,7 +219,7 @@ Notes for I3:
 | `Not authorized to perform sts:AssumeRoleWithWebIdentity` | The token's subject doesn't match the trust policy: the immutable-subject prefix, an `environment:` on the job, or a branch other than `prod` | Compare `terraform output deploy_subject` in `infra/bootstrap` with step 1's `sub_claim_prefix`. Fix `github_oidc_subject_prefix` and re-apply bootstrap. |
 | `AccessDenied` for some action during plan or apply | The deploy role lacks that permission | Add the action to `infra/bootstrap/deploy_policy.tf`, apply bootstrap locally, then `gh run rerun <run-id> --failed`. |
 | `Error acquiring the state lock` | An earlier run died while holding the lock | Make sure no deploy is running. Then, with your own credentials: `terraform -chdir=infra/site init -backend-config="bucket=<state bucket>"` and `terraform -chdir=infra/site force-unlock <lock ID from the error>`. |
-| Certificate validation times out | A CAA record blocks Amazon, or the zone isn't the public `yoschwab.com` zone in this account | See step 1, item 3. |
+| Certificate validation times out | A CAA record blocks Amazon, or the zone isn't the public `dev.yoschwab.com` zone in this account | See step 1, item 3. |
 | `ci / verify` fails at `pnpm e2e` | A CSP violation, console error, or unexpected request in the production build | Download the `playwright-report` artifact from the run; its `requests.txt` attachment lists every request. |
 | `headers.json: ... has no mapping in headers.tf` | A new header in `headers.json` | Add its lower-case name to `custom_header_names` in `headers.tf`, or map it to a structured field. |
 

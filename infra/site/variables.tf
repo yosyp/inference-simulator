@@ -13,5 +13,5 @@ variable "zone_name" {
   description = "Public Route 53 hosted zone, in this account, that holds the site's DNS records."
   type        = string
   nullable    = false
-  default     = "yoschwab.com"
+  default     = "dev.yoschwab.com"
 }

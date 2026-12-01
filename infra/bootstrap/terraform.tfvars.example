@@ -1,7 +1,7 @@
 # Copy to terraform.tfvars (gitignored) and fill in. Never commit the copy.
 
 # The full site hostname, the same value as the SITE_DOMAIN secret.
-site_domain = "SUBDOMAIN.yoschwab.com"
+site_domain = "SUBDOMAIN.dev.yoschwab.com"
 
 # From: gh api repos/yosyp/inference-simulator/actions/oidc/customization/sub --jq .sub_claim_prefix
 # Repositories created after 2026-07-15 look like repo:yosyp@<owner-id>/inference-simulator@<repo-id>.
